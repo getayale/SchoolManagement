@@ -3,4 +3,4 @@ using System.Net;
 using SchoolManagement.Application.Admin.DTOs;
 namespace SchoolManagement.Application.Admin.Commands;
 
-public record CreaterUserCommand(CreateUserDto User):IRequest<AdminUserDto>;
+public record CreateUserCommand(CreateUserDto User):IRequest<AdminUserDto>;

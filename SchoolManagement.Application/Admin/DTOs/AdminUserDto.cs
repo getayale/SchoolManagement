@@ -1,3 +1,4 @@
+using SchoolManagement.Application.Common.Models;
 namespace SchoolManagement.Application.Admin.DTOs;
 
 public class AdminUserDto
@@ -11,4 +12,6 @@ public class AdminUserDto
     public string Email { get; set; } = string.Empty;
 
     public string Role { get; set; } = string.Empty;
+
+    public List<LinkDto> Links { get; set; } = new();
 }

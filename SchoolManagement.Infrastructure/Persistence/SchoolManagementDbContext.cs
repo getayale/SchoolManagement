@@ -96,7 +96,30 @@ public class SchoolManagementDbContext
         ConfigureConversation(modelBuilder);
         ConfigureConversationParticipant(modelBuilder);
         ConfigureStudentParent(modelBuilder);
+        ConfigureStudent(modelBuilder);
+
+        
     }
+
+    //student
+ private static void ConfigureStudent(ModelBuilder modelBuilder)
+{
+    modelBuilder.Entity<Student>(entity =>
+    {
+        entity.Property(s => s.DateOfBirth)
+            .HasColumnType("date");
+
+        entity.Property(s => s.AdmissionDate)
+            .HasColumnType("date");
+
+        entity.HasIndex(s => s.Email)
+            .IsUnique();
+        entity.Property(s=>s.Version)
+              .HasColumnName("xmin")
+              .IsRowVersion();    
+    });
+}
+    
 
 
     // Enrollment

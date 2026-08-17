@@ -14,7 +14,7 @@ public class Student
 
     public string Gender { get; set; } = string.Empty;
 
-    public DateTime DateOfBirth { get; set; }
+    public DateOnly DateOfBirth { get; set; }
 
     public string? PhoneNumber { get; set; }
 
@@ -43,12 +43,12 @@ public class Student
      public StudentStatus Status { get; set; } = StudentStatus.Active;
 
     // Academic Information
-    public DateTime AdmissionDate { get; set; }
+    public DateOnly AdmissionDate { get; set; }
 
     public bool IsActive { get; set; } = true;
 
 
-    
+    public uint Version { get; set; }
 
 
     public ICollection<Enrollment> Enrollments{get;set;}=new List<Enrollment>();

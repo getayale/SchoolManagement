@@ -1,4 +1,5 @@
 using SchoolManagement.Application.Admin.DTOs;
+using SchoolManagement.Application.Common.Models;
 
 namespace SchoolManagement.Application.Common.Interfaces;
 
@@ -8,8 +9,8 @@ public interface IIdentityService
         CreateUserDto dto,
         CancellationToken cancellationToken);
 
-    Task<List<AdminUserDto>> GetUsersAsync(
-        CancellationToken cancellationToken);
+    Task<PagedResult<AdminUserDto>> GetUsersAsync(int page,int pageSize, string? search,string? role,
+       string? sortBy,string? sortOrder, CancellationToken cancellationToken);
 
     Task<AdminUserDto?> GetUserByIdAsync(
         Guid userId,

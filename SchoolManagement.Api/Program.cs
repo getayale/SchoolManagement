@@ -10,6 +10,13 @@ using SchoolManagement.Infrastructure.Persistence;
 using SchoolManagement.Infrastructure.Services;
 using System.Text;
 using MediatR;
+using SchoolManagement.Api.ExceptionHandling;
+using SchoolManagement.Api.Middleware;
+using Microsoft.AspNetCore.Mvc;
+
+using FluentValidation;
+using SchoolManagement.Application.Common.Validators;
+using SchoolManagement.Application.Common.Behaviors;
 
 using SchoolManagement.Application.Admin.Queries;
 
@@ -17,7 +24,38 @@ using SchoolManagement.Application.Admin.Queries;
 var builder = WebApplication.CreateBuilder(args);
 
 // Controllers
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var correlationId =
+                context.HttpContext.Items["X-Correlation-Id"]
+                    ?.ToString()
+                ?? context.HttpContext.TraceIdentifier;
+
+            context.HttpContext.Response.Headers["X-Correlation-Id"] =
+                correlationId;
+
+            var problemDetails = new ValidationProblemDetails(
+                context.ModelState)
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Validation failed.",
+                Detail = "One or more fields contain invalid values.",
+                Instance = context.HttpContext.Request.Path
+            };
+
+            problemDetails.Extensions["correlationId"] =
+                correlationId;
+
+            return new BadRequestObjectResult(problemDetails);
+        };
+    });
+
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 // PostgreSQL + Entity Framework Core
 builder.Services.AddDbContext<SchoolManagementDbContext>(options =>
@@ -42,6 +80,10 @@ builder.Services
 // Authentication Service
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IIdentityService,IdentityService>();
+builder.Services.AddScoped<IStudentService, StudentService>();
+
+
+
 // JWT Authentication
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException(
@@ -106,12 +148,21 @@ builder.Services.AddOpenApi(options =>
         return Task.CompletedTask;
     });
 });
+
+builder.Services.AddValidatorsFromAssembly(typeof(CreateStudentCommandValidator).Assembly);
 builder.Services.AddMediatR(cfg =>
+{
     cfg.RegisterServicesFromAssembly(
-        typeof(GetUsersQuery).Assembly));
+        typeof(GetUsersQuery).Assembly);
+
+    cfg.AddOpenBehavior(
+        typeof(ValidationBehavior<,>));
+});
 
 var app = builder.Build();
+app.UseMiddleware<CorrelationIdMiddleware>();
 
+app.UseExceptionHandler();
 // Seed Identity Roles
 using (var scope = app.Services.CreateScope())
 {
