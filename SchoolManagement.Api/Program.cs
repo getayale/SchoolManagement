@@ -3,27 +3,34 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
+
 using SchoolManagement.Application.Auth;
 using SchoolManagement.Application.Common.Interfaces;
+using SchoolManagement.Application.Common.Validators;
+using SchoolManagement.Application.Common.Behaviors;
+using SchoolManagement.Application.Admin.Queries;
+
 using SchoolManagement.Infrastructure.Identity;
 using SchoolManagement.Infrastructure.Persistence;
 using SchoolManagement.Infrastructure.Services;
-using System.Text;
-using MediatR;
+using SchoolManagement.Infrastructure.Email;
+
 using SchoolManagement.Api.ExceptionHandling;
 using SchoolManagement.Api.Middleware;
-using Microsoft.AspNetCore.Mvc;
 
+using System.Text;
+
+using MediatR;
 using FluentValidation;
-using SchoolManagement.Application.Common.Validators;
-using SchoolManagement.Application.Common.Behaviors;
-
-using SchoolManagement.Application.Admin.Queries;
-
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
+
+// ============================================================
 // Controllers
+// ============================================================
+
 builder.Services
     .AddControllers()
     .ConfigureApiBehaviorOptions(options =>
@@ -54,48 +61,101 @@ builder.Services
         };
     });
 
+
+// ============================================================
+// Exception Handling
+// ============================================================
+
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
-// PostgreSQL + Entity Framework Core
-builder.Services.AddDbContext<SchoolManagementDbContext>(options =>
-    options.UseNpgsql(
-        builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Identity
+// ============================================================
+// PostgreSQL + Entity Framework Core
+// ============================================================
+
+builder.Services.AddDbContext<SchoolManagementDbContext>(
+    options =>
+        options.UseNpgsql(
+            builder.Configuration.GetConnectionString(
+                "DefaultConnection")));
+
+
+// ============================================================
+// ASP.NET Core Identity
+// ============================================================
+
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
     {
+        // Password rules
         options.Password.RequiredLength = 6;
         options.Password.RequireDigit = true;
         options.Password.RequireUppercase = false;
         options.Password.RequireLowercase = false;
         options.Password.RequireNonAlphanumeric = false;
 
+        // User rules
         options.User.RequireUniqueEmail = true;
     })
     .AddEntityFrameworkStores<SchoolManagementDbContext>()
     .AddDefaultTokenProviders();
 
-// Authentication Service
+
+// ============================================================
+// Password Reset Token Configuration
+// ============================================================
+
+
+builder.Services.Configure<DataProtectionTokenProviderOptions>(
+    options =>
+    {
+        options.TokenLifespan = TimeSpan.FromHours(1);
+    });
+
+
+// ============================================================
+// Application Services
+// ============================================================
+
 builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<IIdentityService,IdentityService>();
-builder.Services.AddScoped<IStudentService, StudentService>();
+
+builder.Services.AddScoped<
+    IIdentityService,
+    IdentityService>();
+
+builder.Services.AddScoped<
+    IStudentService,
+    StudentService>();
+
+builder.Services.AddScoped<
+    IEmailService,
+    EmailService>();
 
 
+// ============================================================
+// JWT Configuration
+// ============================================================
 
-// JWT Authentication
-var jwtKey = builder.Configuration["Jwt:Key"]
+var jwtKey =
+    builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException(
         "JWT Key is not configured.");
 
-var jwtIssuer = builder.Configuration["Jwt:Issuer"]
+var jwtIssuer =
+    builder.Configuration["Jwt:Issuer"]
     ?? throw new InvalidOperationException(
         "JWT Issuer is not configured.");
 
-var jwtAudience = builder.Configuration["Jwt:Audience"]
+var jwtAudience =
+    builder.Configuration["Jwt:Audience"]
     ?? throw new InvalidOperationException(
         "JWT Audience is not configured.");
+
+
+// ============================================================
+// JWT Authentication
+// ============================================================
 
 builder.Services
     .AddAuthentication(options =>
@@ -127,29 +187,52 @@ builder.Services
             };
     });
 
+
+// ============================================================
 // OpenAPI
+// ============================================================
+
 builder.Services.AddOpenApi(options =>
 {
-    options.AddDocumentTransformer((document, context, cancellationToken) =>
-    {
-        document.Components ??= new Microsoft.OpenApi.OpenApiComponents();
+    options.AddDocumentTransformer(
+        (document, context, cancellationToken) =>
+        {
+            document.Components ??=
+                new Microsoft.OpenApi.OpenApiComponents();
 
-        document.Components.SecuritySchemes ??=
-            new Dictionary<string, Microsoft.OpenApi.IOpenApiSecurityScheme>();
+            document.Components.SecuritySchemes ??=
+                new Dictionary<
+                    string,
+                    Microsoft.OpenApi.IOpenApiSecurityScheme>();
 
-        document.Components.SecuritySchemes["Bearer"] =
-            new Microsoft.OpenApi.OpenApiSecurityScheme
-            {
-                Type = Microsoft.OpenApi.SecuritySchemeType.Http,
-                Scheme = "bearer",
-                BearerFormat = "JWT"
-            };
+            document.Components.SecuritySchemes["Bearer"] =
+                new Microsoft.OpenApi.OpenApiSecurityScheme
+                {
+                    Type =
+                        Microsoft.OpenApi.SecuritySchemeType.Http,
 
-        return Task.CompletedTask;
-    });
+                    Scheme = "bearer",
+
+                    BearerFormat = "JWT"
+                };
+
+            return Task.CompletedTask;
+        });
 });
 
-builder.Services.AddValidatorsFromAssembly(typeof(CreateStudentCommandValidator).Assembly);
+
+// ============================================================
+// FluentValidation
+// ============================================================
+
+builder.Services.AddValidatorsFromAssembly(
+    typeof(CreateStudentCommandValidator).Assembly);
+
+
+// ============================================================
+// MediatR
+// ============================================================
+
 builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssembly(
@@ -159,32 +242,78 @@ builder.Services.AddMediatR(cfg =>
         typeof(ValidationBehavior<,>));
 });
 
+
+// ============================================================
+// CORS
+// ============================================================
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(
+        "Angular",
+        policy =>
+        {
+            policy
+                .WithOrigins(
+                    "http://localhost:4200")
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+        });
+});
+
+
+// ============================================================
+// Build Application
+// ============================================================
+
 var app = builder.Build();
+
+
+// ============================================================
+// Middleware
+// ============================================================
+
 app.UseMiddleware<CorrelationIdMiddleware>();
 
 app.UseExceptionHandler();
-// Seed Identity Roles
+
+
+// ============================================================
+// Seed Identity Roles + Admin
+// ============================================================
+
 using (var scope = app.Services.CreateScope())
 {
     var roleManager =
         scope.ServiceProvider
-            .GetRequiredService<RoleManager<IdentityRole<Guid>>>();
+            .GetRequiredService<
+                RoleManager<IdentityRole<Guid>>>();
 
     var userManager =
         scope.ServiceProvider
-            .GetRequiredService<UserManager<ApplicationUser>>();
+            .GetRequiredService<
+                UserManager<ApplicationUser>>();
 
-    await RoleSeeder.SeedAsync(roleManager);
+    await RoleSeeder.SeedAsync(
+        roleManager);
 
     await AdminSeeder.SeedAsync(
         userManager,
         roleManager);
 }
 
+
+// ============================================================
 // OpenAPI
+// ============================================================
+
 app.MapOpenApi();
 
+
+// ============================================================
 // Scalar
+// ============================================================
+
 app.MapScalarApiReference(options =>
 {
     options
@@ -192,13 +321,24 @@ app.MapScalarApiReference(options =>
         .WithTheme(ScalarTheme.Default);
 });
 
-// HTTP request pipeline
+
+// ============================================================
+// HTTP Request Pipeline
+// ============================================================
+
 app.UseHttpsRedirection();
+
+app.UseCors("Angular");
 
 app.UseAuthentication();
 
 app.UseAuthorization();
 
 app.MapControllers();
+
+
+// ============================================================
+// Run
+// ============================================================
 
 app.Run();

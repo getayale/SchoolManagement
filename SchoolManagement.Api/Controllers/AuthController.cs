@@ -58,4 +58,54 @@ public class AuthController : ControllerBase
             });
         }
     }
+
+
+    [HttpPost("forgot-password")]
+public async Task<IActionResult> ForgotPassword(
+    ForgotPasswordRequest request)
+{
+    try
+    {
+        await _authService.ForgotPasswordAsync(
+            request);
+
+        return Ok(new
+        {
+            message =
+                "Password reset link generated successfully."
+        });
+    }
+    catch (InvalidOperationException ex)
+    {
+        return BadRequest(new
+        {
+            message = ex.Message
+        });
+    }
+}
+
+
+[HttpPost("reset-password")]
+public async Task<IActionResult> ResetPassword(
+    ResetPasswordRequest request)
+{
+    try
+    {
+        await _authService.ResetPasswordAsync(
+            request);
+
+        return Ok(new
+        {
+            message =
+                "Password has been reset successfully."
+        });
+    }
+    catch (InvalidOperationException ex)
+    {
+        return BadRequest(new
+        {
+            message = ex.Message
+        });
+    }
+}
 }
