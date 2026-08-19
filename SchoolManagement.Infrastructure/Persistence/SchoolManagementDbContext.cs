@@ -72,7 +72,8 @@ public class SchoolManagementDbContext
 
     public DbSet<StudentParent> StudentParents
         => Set<StudentParent>();
-
+public DbSet<StudentDocument> StudentDocuments
+    => Set<StudentDocument>();
 
     // Model Configuration
 
@@ -97,6 +98,7 @@ public class SchoolManagementDbContext
         ConfigureConversationParticipant(modelBuilder);
         ConfigureStudentParent(modelBuilder);
         ConfigureStudent(modelBuilder);
+         ConfigureStudentDocument(modelBuilder);
 
         
     }
@@ -116,7 +118,53 @@ public class SchoolManagementDbContext
             .IsUnique();
         entity.Property(s=>s.Version)
               .HasColumnName("xmin")
-              .IsRowVersion();    
+              .IsRowVersion();  
+     entity.Property(s => s.NationalIdNumber)
+               .HasMaxLength(16);
+
+    entity.HasIndex(s => s.NationalIdNumber)
+            .IsUnique()
+             .HasFilter("\"NationalIdNumber\" IS NOT NULL");  
+    });
+}
+// student document
+private static void ConfigureStudentDocument(ModelBuilder modelBuilder)
+{
+    modelBuilder.Entity<StudentDocument>(entity =>
+    {
+        entity.HasKey(d => d.Id);
+
+        entity.Property(d => d.DocumentType)
+            .IsRequired();
+
+        entity.Property(d => d.FileName)
+            .IsRequired()
+            .HasMaxLength(255);
+
+        entity.Property(d => d.ContentType)
+            .IsRequired()
+            .HasMaxLength(100);
+
+        entity.Property(d => d.FileSize)
+            .IsRequired();
+
+        entity.Property(d => d.FilePath)
+            .IsRequired()
+            .HasMaxLength(500);
+
+        entity.Property(d => d.UploadedAt)
+            .IsRequired();
+
+        entity.HasOne(d => d.Student)
+            .WithMany(s => s.Documents)
+            .HasForeignKey(d => d.StudentId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        entity.HasIndex(d => new
+        {
+            d.StudentId,
+            d.DocumentType
+        });
     });
 }
     
@@ -150,21 +198,43 @@ public class SchoolManagementDbContext
     // Class Section
 
 
-    private static void ConfigureClassSection(ModelBuilder modelBuilder)
+   // class section
+private static void ConfigureClassSection(
+    ModelBuilder modelBuilder)
+{
+    modelBuilder.Entity<ClassSection>(entity =>
     {
-        modelBuilder.Entity<ClassSection>()
-            .HasOne(c => c.Grade)
+        entity.Property(c => c.SectionName)
+            .IsRequired()
+            .HasMaxLength(50);
+
+        entity.Property(c => c.Capacity)
+            .IsRequired();
+
+        entity.HasOne(c => c.Grade)
             .WithMany(g => g.ClassSections)
             .HasForeignKey(c => c.GradeId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        modelBuilder.Entity<ClassSection>()
-            .HasOne(c => c.HomeroomTeacher)
-            .WithMany(t => t.HomeroomSections)
-            .HasForeignKey(c => c.HomeroomTeacherId)
+        entity.HasOne(c => c.AcademicYear)
+            .WithMany()
+            .HasForeignKey(c => c.AcademicYearId)
             .OnDelete(DeleteBehavior.Restrict);
-    }
 
+        entity.HasOne(c => c.HomeroomTeacher)
+               .WithMany()
+            .HasForeignKey(c => c.HomeroomTeacherId)
+    .OnDelete(DeleteBehavior.SetNull);
+
+        entity.HasIndex(c => new
+        {
+            c.AcademicYearId,
+            c.GradeId,
+            c.SectionName
+        })
+        .IsUnique();
+    });
+}
 
     // Subject Assignment
 
@@ -305,6 +375,7 @@ public class SchoolManagementDbContext
             })
             .IsUnique();
     }
+
 
 
     // Assignment
@@ -494,4 +565,44 @@ public class SchoolManagementDbContext
             })
             .IsUnique();
     }
+   
+
+    // grade
+private static void ConfigureGrade(
+    ModelBuilder modelBuilder)
+{
+    modelBuilder.Entity<Grade>(entity =>
+    {
+        entity.Property(g => g.Name)
+            .IsRequired()
+            .HasMaxLength(50);
+
+        entity.Property(g => g.Level)
+            .IsRequired();
+
+        entity.HasIndex(g => g.Level)
+            .IsUnique();
+    });
+}
+
+// academic year
+private static void ConfigureAcademicYear(
+    ModelBuilder modelBuilder)
+{
+    modelBuilder.Entity<AcademicYear>(entity =>
+    {
+        entity.Property(a => a.Name)
+            .IsRequired()
+            .HasMaxLength(20);
+
+        entity.Property(a => a.StartDate)
+            .HasColumnType("date");
+
+        entity.Property(a => a.EndDate)
+            .HasColumnType("date");
+
+        entity.HasIndex(a => a.Name)
+            .IsUnique();
+    });
+}
 }

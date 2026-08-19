@@ -10,6 +10,10 @@ public class Semester
 
     public decimal MaximumMark { get; set; }
 
+    public bool IsCurrent { get; set; }
+
+    public bool IsActive { get; set; } = true;
+
     public Guid AcademicYearId { get; set; }
 
     public AcademicYear AcademicYear { get; set; } = null!;
@@ -17,9 +21,9 @@ public class Semester
     public ICollection<Assessment> Assessments { get; set; }
         = new List<Assessment>();
 
-        public ICollection<ReportCard> ReportCards { get; set; }
-    = new List<ReportCard>();
+    public ICollection<ReportCard> ReportCards { get; set; }
+        = new List<ReportCard>();
 
     public ICollection<SchoolFee> SchoolFees { get; set; }
-    = new List<SchoolFee>();
+        = new List<SchoolFee>();
 }

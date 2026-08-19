@@ -15,12 +15,11 @@ public class AcademicYear
     public bool IsActive { get; set; } = true;
 
     public ICollection<Enrollment> Enrollments { get; set; }
-    = new List<Enrollment>();
+        = new List<Enrollment>();
 
     public ICollection<SubjectAssignment> SubjectAssignments { get; set; }
-    = new List<SubjectAssignment>();
-    public ICollection<Semester> Semesters { get; set; }
-    = new List<Semester>();
+        = new List<SubjectAssignment>();
 
-  
+    public ICollection<Semester> Semesters { get; set; }
+        = new List<Semester>();
 }

@@ -1,5 +1,6 @@
 
 using SchoolManagement.Application.Common.Models;
+using SchoolManagement.Domain.Entities.Enums;
 namespace SchoolManagement.Application.Students.DTOs;
 
 public class StudentResponseDto
@@ -38,6 +39,8 @@ public class StudentResponseDto
     public string? GuardianPhone { get; set; }
 
     public string? GuardianEmail { get; set; }
+     public string? NationalIdNumber { get; set; }
+    public AdmissionType AdmissionType { get; set; }
 
     // Academic Information
     public DateOnly AdmissionDate { get; set; }

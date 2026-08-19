@@ -123,6 +123,7 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<
     IIdentityService,
     IdentityService>();
+   builder.Services.AddScoped<IAcademicYearService, AcademicYearService>();
 
 builder.Services.AddScoped<
     IStudentService,
@@ -131,8 +132,13 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IEmailService,
     EmailService>();
+    builder.Services.AddScoped<
+    IStudentDocumentService,
+    StudentDocumentService>();
 
-
+builder.Services.AddScoped<
+    IFileStorageService,
+    FileStorageService>();
 // ============================================================
 // JWT Configuration
 // ============================================================
@@ -267,7 +273,7 @@ builder.Services.AddCors(options =>
 // ============================================================
 
 var app = builder.Build();
-
+app.UseStaticFiles();
 
 // ============================================================
 // Middleware

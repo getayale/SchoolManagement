@@ -1,4 +1,6 @@
+using SchoolManagement.Domain.Entities.Enums;
 namespace SchoolManagement.Application.Students.DTOs;
+
 
 public class UpdateStudentDto
 {
@@ -35,6 +37,8 @@ public class UpdateStudentDto
     public string? GuardianPhone { get; set; }
 
     public string? GuardianEmail { get; set; }
+     public string? NationalIdNumber { get; set; }
+    public AdmissionType AdmissionType { get; set; }
 
     // Academic Information
     public DateOnly AdmissionDate { get; set; }

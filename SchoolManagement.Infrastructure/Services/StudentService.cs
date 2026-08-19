@@ -71,6 +71,8 @@ public class StudentService : IStudentService
             PhoneNumber = dto.PhoneNumber,
             Email = dto.Email,
             Address = dto.Address,
+            NationalIdNumber = dto.NationalIdNumber,
+            AdmissionType = dto.AdmissionType,
 
             FatherName = dto.FatherName,
             FatherPhone = dto.FatherPhone,
@@ -108,6 +110,9 @@ public class StudentService : IStudentService
             PhoneNumber = student.PhoneNumber,
             Email = student.Email,
             Address = student.Address,
+            NationalIdNumber =student.NationalIdNumber,
+
+            AdmissionType = student.AdmissionType,
 
             FatherName = student.FatherName,
             FatherPhone = student.FatherPhone,
@@ -229,6 +234,8 @@ public class StudentService : IStudentService
             PhoneNumber = student.PhoneNumber,
             Email = student.Email,
             Address = student.Address,
+            NationalIdNumber = student.NationalIdNumber,
+            AdmissionType = student.AdmissionType,
 
             FatherName = student.FatherName,
             FatherPhone = student.FatherPhone,
@@ -310,6 +317,8 @@ public async Task<StudentResponseDto?> GetByIdAsync(
         PhoneNumber = student.PhoneNumber,
         Email = student.Email,
         Address = student.Address,
+        NationalIdNumber = student.NationalIdNumber,
+         AdmissionType = student.AdmissionType,
 
         FatherName = student.FatherName,
         FatherPhone = student.FatherPhone,
@@ -389,6 +398,8 @@ public async Task<StudentResponseDto?> UpdateAsync(
     student.PhoneNumber = dto.PhoneNumber;
     student.Email = dto.Email;
     student.Address = dto.Address;
+    student.NationalIdNumber = dto.NationalIdNumber;
+     student.AdmissionType = dto.AdmissionType;
 
     student.FatherName = dto.FatherName;
     student.FatherPhone = dto.FatherPhone;
@@ -428,6 +439,8 @@ public async Task<StudentResponseDto?> UpdateAsync(
         PhoneNumber = student.PhoneNumber,
         Email = student.Email,
         Address = student.Address,
+        NationalIdNumber = student.NationalIdNumber,
+        AdmissionType = student.AdmissionType,
 
         FatherName = student.FatherName,
         FatherPhone = student.FatherPhone,

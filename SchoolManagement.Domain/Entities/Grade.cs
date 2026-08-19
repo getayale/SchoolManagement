@@ -9,6 +9,7 @@ public class Grade
     public string Name { get; set; } = string.Empty;
 
     public bool IsActive { get; set; } = true;
+
     public ICollection<ClassSection> ClassSections { get; set; }
-    = new List<ClassSection>();
+        = new List<ClassSection>();
 }

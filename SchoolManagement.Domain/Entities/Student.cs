@@ -1,4 +1,5 @@
 
+using SchoolManagement.Domain.Entities.Enums;
 using SchoolManagement.Domain.Enums;
 
 namespace SchoolManagement.Domain.Entities;
@@ -21,6 +22,9 @@ public class Student
     public string? Email { get; set; }
 
     public string? Address { get; set; }
+    public string? NationalIdNumber { get; set; }
+
+public AdmissionType AdmissionType { get; set; }
 
     // Family Information
     public string? FatherName { get; set; }
@@ -30,6 +34,7 @@ public class Student
     public string? FatherEmail { get; set; }
 
     public string? MotherName { get; set; }
+
 
     public string? MotherPhone { get; set; }
 
@@ -64,6 +69,7 @@ public class Student
     = new List<ReportCard>();
     public ICollection<SchoolFee> SchoolFees { get; set; }
     = new List<SchoolFee>();
-
+public ICollection<StudentDocument> Documents { get; set; }
+    = new List<StudentDocument>();
 
 }

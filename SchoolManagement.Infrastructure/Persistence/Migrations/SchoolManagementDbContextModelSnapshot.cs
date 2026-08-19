@@ -372,13 +372,16 @@ namespace SchoolManagement.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("AcademicYearId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("Capacity")
                         .HasColumnType("integer");
 
                     b.Property<Guid>("GradeId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("HomeroomTeacherId")
+                    b.Property<Guid?>("HomeroomTeacherId")
                         .HasColumnType("uuid");
 
                     b.Property<bool>("IsActive")
@@ -386,13 +389,22 @@ namespace SchoolManagement.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("SectionName")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("TeacherId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
                     b.HasIndex("GradeId");
 
                     b.HasIndex("HomeroomTeacherId");
+
+                    b.HasIndex("TeacherId");
+
+                    b.HasIndex("AcademicYearId", "GradeId", "SectionName")
+                        .IsUnique();
 
                     b.ToTable("ClassSections");
                 });
@@ -711,6 +723,9 @@ namespace SchoolManagement.Infrastructure.Persistence.Migrations
                     b.Property<DateOnly>("AdmissionDate")
                         .HasColumnType("date");
 
+                    b.Property<int>("AdmissionType")
+                        .HasColumnType("integer");
+
                     b.Property<DateOnly>("DateOfBirth")
                         .HasColumnType("date");
 
@@ -755,6 +770,10 @@ namespace SchoolManagement.Infrastructure.Persistence.Migrations
                     b.Property<string>("MotherPhone")
                         .HasColumnType("text");
 
+                    b.Property<string>("NationalIdNumber")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
                     b.Property<string>("PhoneNumber")
                         .HasColumnType("text");
 
@@ -776,7 +795,54 @@ namespace SchoolManagement.Infrastructure.Persistence.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
+                    b.HasIndex("NationalIdNumber")
+                        .IsUnique()
+                        .HasFilter("\"NationalIdNumber\" IS NOT NULL");
+
                     b.ToTable("Students");
+                });
+
+            modelBuilder.Entity("SchoolManagement.Domain.Entities.StudentDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("DocumentType")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<long>("FileSize")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UploadedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId", "DocumentType");
+
+                    b.ToTable("StudentDocuments");
                 });
 
             modelBuilder.Entity("SchoolManagement.Domain.Entities.StudentResult", b =>
@@ -1166,6 +1232,12 @@ namespace SchoolManagement.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SchoolManagement.Domain.Entities.ClassSection", b =>
                 {
+                    b.HasOne("SchoolManagement.Domain.Entities.AcademicYear", "AcademicYear")
+                        .WithMany()
+                        .HasForeignKey("AcademicYearId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("SchoolManagement.Domain.Entities.Grade", "Grade")
                         .WithMany("ClassSections")
                         .HasForeignKey("GradeId")
@@ -1173,10 +1245,15 @@ namespace SchoolManagement.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.HasOne("SchoolManagement.Domain.Entities.Teacher", "HomeroomTeacher")
-                        .WithMany("HomeroomSections")
+                        .WithMany()
                         .HasForeignKey("HomeroomTeacherId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("SchoolManagement.Domain.Entities.Teacher", null)
+                        .WithMany("HomeroomSections")
+                        .HasForeignKey("TeacherId");
+
+                    b.Navigation("AcademicYear");
 
                     b.Navigation("Grade");
 
@@ -1298,6 +1375,17 @@ namespace SchoolManagement.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("AcademicYear");
+                });
+
+            modelBuilder.Entity("SchoolManagement.Domain.Entities.StudentDocument", b =>
+                {
+                    b.HasOne("SchoolManagement.Domain.Entities.Student", "Student")
+                        .WithMany("Documents")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("SchoolManagement.Domain.Entities.StudentResult", b =>
@@ -1432,6 +1520,8 @@ namespace SchoolManagement.Infrastructure.Persistence.Migrations
                     b.Navigation("AssignmentSubmissions");
 
                     b.Navigation("Attendances");
+
+                    b.Navigation("Documents");
 
                     b.Navigation("Enrollments");
 

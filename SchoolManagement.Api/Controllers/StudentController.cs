@@ -220,4 +220,49 @@ public async Task<ActionResult<StudentResponseDto>> Update(
 
         return NoContent();
     }
+
+    //upload document
+
+    [HttpPost(
+    "{id:guid}/documents",
+    Name = "UploadStudentDocument")]
+[Consumes("multipart/form-data")]
+[Produces("application/json")]
+[ProducesResponseType(
+    typeof(StudentDocumentResponseDto),
+    StatusCodes.Status201Created)]
+[ProducesResponseType(
+    typeof(ProblemDetails),
+    StatusCodes.Status400BadRequest)]
+[ProducesResponseType(
+    typeof(ProblemDetails),
+    StatusCodes.Status404NotFound)]
+[EndpointSummary("Upload a student document")]
+[EndpointDescription(
+    "Uploads a document belonging to a student.")]
+public async Task<ActionResult<StudentDocumentResponseDto>> UploadDocument(
+    Guid id,
+    [FromForm] UploadStudentDocumentRequest request,
+    CancellationToken cancellationToken)
+{
+    var uploadedBy = User.Identity?.IsAuthenticated == true
+        ? Guid.TryParse(
+            User.FindFirst(
+                System.Security.Claims.ClaimTypes.NameIdentifier)?.Value,
+            out var userId)
+            ? userId
+            : (Guid?)null
+        : null;
+
+    var document = await mediator.Send(
+        new UploadStudentDocumentCommand(
+            id,
+            request,
+            uploadedBy),
+        cancellationToken);
+
+    return StatusCode(
+        StatusCodes.Status201Created,
+        document);
+}
 }
