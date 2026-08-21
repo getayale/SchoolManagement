@@ -25,7 +25,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
-
+builder.WebHost.UseWebRoot("wwwroot");
 
 // ============================================================
 // Controllers
@@ -123,12 +123,14 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<
     IIdentityService,
     IdentityService>();
+    
    builder.Services.AddScoped<IAcademicYearService, AcademicYearService>();
+   builder.Services.AddScoped<ISemesterService,SemesterService>();
 
 builder.Services.AddScoped<
     IStudentService,
     StudentService>();
-
+builder.Services.AddScoped<IGradeService, GradeService>();
 builder.Services.AddScoped<
     IEmailService,
     EmailService>();

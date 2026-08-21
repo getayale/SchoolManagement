@@ -6,6 +6,6 @@ namespace SchoolManagement.Application.AcademicYears.Commands;
 public record UpdateAcademicYearCommand(
     Guid Id,
     string Name,
-    DateTime StartDate,
-    DateTime EndDate
+    DateOnly StartDate,
+    DateOnly EndDate
 ) : IRequest<AcademicYearResponseDto?>;

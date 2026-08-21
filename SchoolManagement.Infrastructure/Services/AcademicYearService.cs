@@ -65,7 +65,6 @@ public class AcademicYearService : IAcademicYearService
         return MapToDto(academicYear);
     }
 
-
     // =========================================================
     // GET ALL
     // =========================================================
@@ -92,7 +91,6 @@ public class AcademicYearService : IAcademicYearService
             })
             .ToListAsync(cancellationToken);
     }
-
 
     // =========================================================
     // GET BY ID
@@ -121,7 +119,6 @@ public class AcademicYearService : IAcademicYearService
             })
             .FirstOrDefaultAsync(cancellationToken);
     }
-
 
     // =========================================================
     // UPDATE
@@ -175,7 +172,6 @@ public class AcademicYearService : IAcademicYearService
         return MapToDto(academicYear);
     }
 
-
     // =========================================================
     // SET CURRENT
     // =========================================================
@@ -219,7 +215,6 @@ public class AcademicYearService : IAcademicYearService
         return true;
     }
 
-
     // =========================================================
     // ACTIVATE / DEACTIVATE
     // =========================================================
@@ -239,8 +234,6 @@ public class AcademicYearService : IAcademicYearService
             return false;
         }
 
-        // Do not allow the current academic year
-        // to be deactivated.
         if (!isActive &&
             academicYear.IsCurrent)
         {
@@ -255,7 +248,6 @@ public class AcademicYearService : IAcademicYearService
 
         return true;
     }
-
 
     // =========================================================
     // DELETE
@@ -281,7 +273,10 @@ public class AcademicYearService : IAcademicYearService
                 "The current academic year cannot be deleted.");
         }
 
-        // Protect historical academic data.
+        // -----------------------------------------------------
+        // Protect semesters
+        // -----------------------------------------------------
+
         var hasSemesters = await _context.Semesters
             .AnyAsync(
                 x => x.AcademicYearId == id,
@@ -293,6 +288,10 @@ public class AcademicYearService : IAcademicYearService
                 "This academic year cannot be deleted because it contains semesters.");
         }
 
+        // -----------------------------------------------------
+        // Protect enrollments
+        // -----------------------------------------------------
+
         var hasEnrollments = await _context.Enrollments
             .AnyAsync(
                 x => x.AcademicYearId == id,
@@ -303,6 +302,10 @@ public class AcademicYearService : IAcademicYearService
             throw new InvalidOperationException(
                 "This academic year cannot be deleted because it contains student enrollments.");
         }
+
+        // -----------------------------------------------------
+        // Protect subject assignments
+        // -----------------------------------------------------
 
         var hasSubjectAssignments =
             await _context.SubjectAssignments
@@ -316,7 +319,10 @@ public class AcademicYearService : IAcademicYearService
                 "This academic year cannot be deleted because it contains subject assignments.");
         }
 
-        // ClassSection currently has AcademicYearId.
+        // -----------------------------------------------------
+        // Protect class sections
+        // -----------------------------------------------------
+
         var hasClassSections =
             await _context.ClassSections
                 .AnyAsync(
@@ -338,14 +344,13 @@ public class AcademicYearService : IAcademicYearService
         return true;
     }
 
-
     // =========================================================
     // VALIDATION
     // =========================================================
 
     private static void ValidateDates(
-        DateTime startDate,
-        DateTime endDate)
+        DateOnly startDate,
+        DateOnly endDate)
     {
         if (endDate <= startDate)
         {
@@ -353,7 +358,6 @@ public class AcademicYearService : IAcademicYearService
                 "End date must be after start date.");
         }
     }
-
 
     // =========================================================
     // MAPPING

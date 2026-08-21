@@ -99,6 +99,7 @@ public DbSet<StudentDocument> StudentDocuments
         ConfigureStudentParent(modelBuilder);
         ConfigureStudent(modelBuilder);
          ConfigureStudentDocument(modelBuilder);
+         ConfigureTeacher(modelBuilder);
 
         
     }
@@ -603,6 +604,113 @@ private static void ConfigureAcademicYear(
 
         entity.HasIndex(a => a.Name)
             .IsUnique();
+    });
+}
+
+//teachers
+
+private static void ConfigureTeacher(
+    ModelBuilder modelBuilder)
+{
+    modelBuilder.Entity<Teacher>(entity =>
+    {
+        // =====================================================
+        // IDENTIFICATION
+        // =====================================================
+
+        entity.Property(t => t.TeacherCode)
+            .IsRequired()
+            .HasMaxLength(20);
+
+        entity.HasIndex(t => t.TeacherCode)
+            .IsUnique();
+
+
+        // =====================================================
+        // PERSONAL INFORMATION
+        // =====================================================
+
+        entity.Property(t => t.FullName)
+            .IsRequired()
+            .HasMaxLength(200);
+
+        entity.Property(t => t.Gender)
+            .IsRequired()
+            .HasMaxLength(20);
+
+        entity.Property(t => t.DateOfBirth)
+            .HasColumnType("date");
+
+        entity.Property(t => t.PhoneNumber)
+            .HasMaxLength(20);
+
+        entity.Property(t => t.Email)
+            .HasMaxLength(150);
+
+        entity.Property(t => t.Address)
+            .HasMaxLength(300);
+
+
+        // =====================================================
+        // EDUCATION
+        // =====================================================
+
+        entity.Property(t => t.UniversityOrCollege)
+            .IsRequired()
+            .HasMaxLength(200);
+
+        entity.Property(t => t.Department)
+            .IsRequired()
+            .HasMaxLength(150);
+
+        entity.Property(t => t.Qualification)
+            .IsRequired()
+            .HasMaxLength(100);
+
+        entity.Property(t => t.GraduationYear)
+            .IsRequired();
+
+
+        // =====================================================
+        // PROFESSIONAL INFORMATION
+        // =====================================================
+
+        entity.Property(t => t.YearsOfExperience)
+            .IsRequired();
+
+
+        // =====================================================
+        // EMPLOYMENT
+        // =====================================================
+
+        entity.Property(t => t.HireDate)
+            .HasColumnType("date");
+
+        entity.Property(t => t.IsActive)
+            .IsRequired();
+//document
+entity.Property(t => t.ProfilePhotoUrl)
+    .HasMaxLength(500);
+
+entity.Property(t => t.EducationDocumentUrl)
+    .HasMaxLength(500);
+
+entity.Property(t => t.ExperienceDocumentUrl)
+    .HasMaxLength(500);
+
+        // =====================================================
+        // RELATIONSHIPS
+        // =====================================================
+
+        entity.HasMany(t => t.HomeroomSections)
+            .WithOne(s => s.HomeroomTeacher)
+            .HasForeignKey(s => s.HomeroomTeacherId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        entity.HasMany(t => t.SubjectAssignments)
+            .WithOne(sa => sa.Teacher)
+            .HasForeignKey(sa => sa.TeacherId)
+            .OnDelete(DeleteBehavior.Restrict);
     });
 }
 }

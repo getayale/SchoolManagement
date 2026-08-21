@@ -5,6 +5,6 @@ namespace SchoolManagement.Application.AcademicYears.Commands;
 
 public record CreateAcademicYearCommand(
     string Name,
-    DateTime StartDate,
-    DateTime EndDate
+    DateOnly StartDate,
+    DateOnly EndDate
 ) : IRequest<AcademicYearResponseDto>;

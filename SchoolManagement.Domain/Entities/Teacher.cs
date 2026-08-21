@@ -13,7 +13,7 @@ public class Teacher
 
     public string Gender { get; set; } = string.Empty;
 
-    public DateTime DateOfBirth { get; set; }
+    public DateOnly DateOfBirth { get; set; }
 
     public string? PhoneNumber { get; set; }
 
@@ -34,9 +34,15 @@ public class Teacher
     public int YearsOfExperience { get; set; }
 
     // Employment
-    public DateTime HireDate { get; set; }
+    public DateOnly HireDate { get; set; }
 
     public bool IsActive { get; set; } = true;
+
+    public string? ProfilePhotoUrl { get; set; }
+
+public string? EducationDocumentUrl { get; set; }
+
+public string? ExperienceDocumentUrl { get; set; }
 
 
     public ICollection<ClassSection> HomeroomSections { get; set; }
